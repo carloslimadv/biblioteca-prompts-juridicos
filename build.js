@@ -15,15 +15,16 @@ const guideLinks = new Intl.ListFormat('pt-BR').format(
   promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${guide.name}</a>`)
 );
 
-const filterChipsHtml = [{ id: 'all', label: 'Todos' }, ...categories]
-  .map(
-    ({ id, label }) => `
-            <button class="chip" type="button" data-category-filter="${id}" aria-pressed="${id === 'all'}">${label}</button>`
-  )
+const themesHtml = [{ id: 'all', label: 'Todos os temas' }, ...categories]
+  .map(({ id, label }) => {
+    const count = id === 'all' ? totalPrompts : prompts.filter((prompt) => prompt.category === id).length;
+    return `
+              <button class="theme" type="button" data-category-filter="${id}" aria-pressed="${id === 'all'}"><span>${label}</span> <span class="theme-count" data-theme-count>${count}</span></button>`;
+  })
   .join('');
 
-const promptCardHtml = (prompt, categoryLabel) => {
-  const searchAttr = `${prompt.title} ${prompt.purpose} ${categoryLabel} ${prompt.needs.join(' ')} ${prompt.keywords}`;
+const promptCardHtml = (prompt) => {
+  const searchAttr = `${prompt.title} ${prompt.purpose} ${prompt.needs.join(' ')} ${prompt.keywords}`;
   const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
   const folderNote = prompt.folder
     ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
@@ -61,8 +62,8 @@ const groupsHtml = categories
     const items = prompts.filter((prompt) => prompt.category === id);
     return `
           <section class="prompt-group" data-group="${id}" aria-labelledby="grupo-${id}">
-            <h3 id="grupo-${id}"><span>${label}</span><small data-group-count>${items.length} prompt${items.length === 1 ? '' : 's'}</small></h3>
-            ${items.map((prompt) => promptCardHtml(prompt, label)).join('')}
+            <h3 id="grupo-${id}">${label}</h3>
+            ${items.map((prompt) => promptCardHtml(prompt)).join('')}
           </section>`;
   })
   .join('');
@@ -81,7 +82,7 @@ const html = `<!doctype html>
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#fafaf7" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="${canonicalUrl}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -106,75 +107,99 @@ const html = `<!doctype html>
       </div>
     </header>
     <main id="topo">
-      <section class="hero">
-        <div class="wrap hero-grid">
-          <div class="hero-copy">
-            <h1>${totalPrompts} prompts jurídicos prontos para copiar.</h1>
-            <p class="lead">Uma biblioteca gratuita para o dia a dia do escritório. Funciona no Claude, no Gemini e no ChatGPT. <mark>Não precisa entender de IA.</mark></p>
-            <div class="hero-actions">
-              <a class="button button-dark" href="#biblioteca">Ver os prompts</a>
-              <a class="text-link" href="#como-usar">Como usar na sua IA</a>
-            </div>
-          </div>
-          <ol class="steps">
-            <li><span class="step-num">1</span><span><strong>Escolha o prompt da tarefa</strong>Petição, prazo, cliente ou gestão.</span></li>
-            <li><span class="step-num">2</span><span><strong>Cole na sua IA e preencha</strong>Troque cada [preencher] pelo documento ou dado do caso.</span></li>
-            <li><span class="step-num">3</span><span><strong>Revise antes de usar</strong>O prompt manda a IA marcar o que não conseguiu confirmar.</span></li>
-          </ol>
+      <section class="opening">
+        <div class="wrap">
+          <h1>${totalPrompts} prompts jurídicos prontos para copiar</h1>
+          <p class="lead">Ache a tarefa, copie o texto e cole no Claude, no Gemini ou no ChatGPT. É gratuito, e você não precisa entender de IA. <a href="#exemplo">Veja um exemplo</a></p>
         </div>
       </section>
 
       <section class="library" id="biblioteca" aria-labelledby="library-title">
-        <div class="wrap library-inner">
-          <div class="library-top">
-            <h2 id="library-title">Os prompts</h2>
-            <label class="search">
-              <span>Buscar</span>
-              <input id="prompt-search" type="search" placeholder="Ex.: inicial, prazo, WhatsApp" autocomplete="off" />
-            </label>
-          </div>
-          <div class="chips" role="group" aria-label="Filtrar por assunto">${filterChipsHtml}
-          </div>
+        <div class="wrap">
+          <h2 class="visually-hidden" id="library-title">Prompts</h2>
+          <label class="search">
+            <span>O que você precisa fazer?</span>
+            <input id="prompt-search" type="search" placeholder="Ex.: contestação, prazo, WhatsApp" autocomplete="off" />
+          </label>
           <p class="visually-hidden" id="results-count" aria-live="polite">${totalPrompts} prompts encontrados</p>
-          <p class="empty-state" id="empty-state" hidden>Nenhum prompt encontrado. Tente outra palavra ou escolha um tema acima.</p>
-          ${groupsHtml}
+          <div class="library-grid">
+            <div class="themes" role="group" aria-label="Filtrar por tema">${themesHtml}
+            </div>
+            <div class="list" id="lista">
+              <p class="empty-state" id="empty-state" hidden>Nenhum prompt encontrado. Tente outra palavra ou escolha um tema.</p>
+              ${groupsHtml}
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="how" id="como-usar" aria-labelledby="how-title">
-        <div class="wrap">
-          <h2 id="how-title">Escolha a sua IA</h2>
-          <p class="how-lead">O texto do prompt é o mesmo nas três. Ele foi escrito primeiro para o Claude e segue também as orientações do Google e da OpenAI. Para uma tarefa só, cole na conversa, anexe os documentos e envie. Para lei e jurisprudência, use com a pesquisa na internet ligada.</p>
-          <div class="how-grid">
-            <article>
-              <h3>Claude</h3>
-              <p><strong>Para repetir a tarefa:</strong> crie um Projeto e salve o prompt nas instruções dele.</p>
-              <p><strong>Para lei e julgados:</strong> toque em "+" e marque "Busca na web" (no iPhone, em Configurações, Capacidades). Se a opção não aparecer, o Claude pesquisa sozinho quando é útil.</p>
-              <p><strong>Privacidade:</strong> em Configurações, Privacidade, desligue a opção de ajudar a melhorar os modelos de IA.</p>
-            </article>
-            <article>
-              <h3>Gemini</h3>
-              <p><strong>Para repetir a tarefa:</strong> em Personalizar, Habilidades, crie uma habilidade com o prompt e chame-a com "/". Ela substituiu os Gems nas contas pessoais.</p>
-              <p><strong>Para lei e julgados:</strong> em Adicionar arquivos, escolha Deep Research. Abra os links do botão Fontes para conferir.</p>
-              <p><strong>Privacidade:</strong> em Configurações, Histórico do Gemini, desmarque "Conteúdo do chat".</p>
-            </article>
-            <article>
-              <h3>ChatGPT</h3>
-              <p><strong>Para repetir a tarefa:</strong> crie um Projeto e salve o prompt nas instruções dele. Os GPTs personalizados foram descontinuados.</p>
-              <p><strong>Para lei e julgados:</strong> toque em "+" e escolha a pesquisa na web.</p>
-              <p><strong>Privacidade:</strong> em Configurações, Controles de dados, desligue "Melhorar o modelo para todo mundo".</p>
-            </article>
+        <div class="wrap how-grid">
+          <div>
+            <h2 id="how-title">Como usar</h2>
+            <ol class="steps">
+              <li>Copie o prompt da tarefa e cole na conversa com a sua IA.</li>
+              <li>Troque cada [preencher] pelo dado do caso. Para documentos, escreva “anexo” e envie o arquivo junto. O que você não tiver pode ficar como está.</li>
+              <li>Leia o resultado e confira o que a IA marcou como não confirmado.</li>
+            </ol>
           </div>
-          <p class="how-note">Alguns prompts funcionam melhor com a pasta do caso aberta no computador. No Claude, isso se faz pelo Cowork, no aplicativo de computador (planos pagos).</p>
-          <p class="how-note">Menus conferidos nas páginas de ajuda de cada empresa em ${promptMethod.reviewedOn}. Eles mudam com frequência e podem variar conforme o plano.</p>
+          <figure class="example" id="exemplo">
+            <figcaption>Exemplo fictício e resumido, com o prompt <a href="#p6">Leitura de intimação</a></figcaption>
+            <div class="example-part">
+              <h3>Você preenche</h3>
+              <p><strong>Texto completo da intimação:</strong> “Intime-se a parte autora para juntar comprovante de residência atualizado, em 15 dias, sob pena de indeferimento da inicial.”</p>
+              <p><strong>Data em que foi publicada ou aberta:</strong> [preencher]</p>
+            </div>
+            <div class="example-part">
+              <h3>A IA devolve</h3>
+              <p><strong>O que fazer:</strong> juntar comprovante de residência atualizado.</p>
+              <p><strong>Prazo:</strong> 15 dias, como diz a intimação. Não calculei o último dia, porque falta a data da publicação.</p>
+              <p><strong>Se nada for feito:</strong> a inicial pode ser indeferida.</p>
+              <p><strong>Confira antes de usar:</strong> feriado local e suspensão de prazo. [CONFERIR EM FONTE OFICIAL]</p>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="tools" id="sua-ia" aria-labelledby="tools-title">
+        <div class="wrap">
+          <h2 id="tools-title">Onde fica cada coisa na sua IA</h2>
+          <p class="section-lead">O prompt é o mesmo nas três. Para lei e jurisprudência, use com a pesquisa na internet ligada.</p>
+          <table role="table">
+            <thead role="rowgroup">
+              <tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Repetir a tarefa</th><th role="columnheader" scope="col">Pesquisar lei e julgados</th><th role="columnheader" scope="col">Proteger as conversas</th></tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr role="row">
+                <th role="rowheader" scope="row">Claude</th>
+                <td role="cell" data-label="Repetir a tarefa">Crie um Projeto e salve o prompt nas instruções dele.</td>
+                <td role="cell" data-label="Pesquisar lei e julgados">Toque em “+” e marque “Busca na web”. No iPhone, fica em Configurações, Capacidades. Se a opção não aparecer, o Claude pesquisa sozinho quando é útil.</td>
+                <td role="cell" data-label="Proteger as conversas">Em Configurações, Privacidade, desligue a opção de ajudar a melhorar os modelos de IA.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">Gemini</th>
+                <td role="cell" data-label="Repetir a tarefa">Em Personalizar, Habilidades, crie uma habilidade com o prompt e chame-a com “/”. Ela substituiu os Gems nas contas pessoais.</td>
+                <td role="cell" data-label="Pesquisar lei e julgados">Em Adicionar arquivos, escolha Deep Research. Abra os links do botão Fontes para conferir.</td>
+                <td role="cell" data-label="Proteger as conversas">Em Configurações, Histórico do Gemini, desmarque “Conteúdo do chat”.</td>
+              </tr>
+              <tr role="row">
+                <th role="rowheader" scope="row">ChatGPT</th>
+                <td role="cell" data-label="Repetir a tarefa">Crie um Projeto e salve o prompt nas instruções dele. Os GPTs personalizados foram descontinuados.</td>
+                <td role="cell" data-label="Pesquisar lei e julgados">Toque em “+” e escolha a pesquisa na web.</td>
+                <td role="cell" data-label="Proteger as conversas">Em Configurações, Controles de dados, desligue “Melhorar o modelo para todo mundo”.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="note">Alguns prompts funcionam melhor com a pasta do caso aberta no computador. No Claude, isso se faz pelo Cowork, no aplicativo de computador (planos pagos).</p>
+          <p class="note">Menus conferidos nas páginas de ajuda de cada empresa em ${promptMethod.reviewedOn}. Eles mudam com frequência e podem variar conforme o plano.</p>
         </div>
       </section>
 
       <section class="care" id="cuidados" aria-labelledby="care-title">
         <div class="wrap care-grid">
-          <h2 id="care-title">A IA prepara. Quem assina é você.</h2>
+          <h2 id="care-title">Antes de usar o resultado</h2>
           <ul>
-            <li>Confira lei, jurisprudência, prazo e valor na fonte oficial antes de usar.</li>
+            <li>Confira lei, jurisprudência, prazo e valor na fonte oficial. A responsabilidade pelo texto é de quem assina.</li>
             <li>Onde aparecer [CONFERIR EM FONTE OFICIAL], a IA não conseguiu confirmar. Citação sem essa marca também precisa ser conferida.</li>
             <li>Não envie dado de cliente sem necessidade. Antes de usar IA em um caso, informe o cliente e peça autorização por escrito, como orienta a Recomendação 001/2024 da OAB.</li>
             <li>Conteúdo para redes passa pelo Provimento 205/2021 da OAB.</li>

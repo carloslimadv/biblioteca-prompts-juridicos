@@ -16,7 +16,7 @@ Sóbrio, técnico, direto e responsável. A página deve parecer feita por quem 
 
 ## Princípios
 
-- Um só texto por tarefa, que funcione em qualquer IA: sem nome de modelo, de produto ou comando de aplicativo. O que muda de uma ferramenta para outra fica na página, em "Escolha a sua IA".
+- Um só texto por tarefa, que funcione em qualquer IA: sem nome de modelo, de produto ou comando de aplicativo. O que muda de uma ferramenta para outra fica na página, em "Onde fica cada coisa na sua IA".
 - Estrutura única: material a preencher, tarefa, entrega, regras, cuidados da tarefa, o que fazer se faltar informação e repetição do pedido no fim.
 - O título promete o que o prompt entrega: se o nome é de peça, sai a minuta, separada da nota interna.
 - Lei, prazo e julgado não ficam fixos no prompt, porque envelhecem. O prompt manda a IA pesquisar e marcar o que não confirmou.
@@ -24,6 +24,7 @@ Sóbrio, técnico, direto e responsável. A página deve parecer feita por quem 
 - A revisão do método é datada (`promptMethod`) e segue a documentação oficial de Anthropic, Google e OpenAI.
 - A biblioteca deve reforçar revisão humana, checagem de fontes e limites éticos.
 - A interface deve ser simples para quem não entende de IA: nome da tarefa, uma frase e botão de copiar à vista; o que ter em mãos e o texto completo ao abrir. Nada de rótulos técnicos.
+- A página começa pela busca e pela lista. Explicação, exemplo e cuidados vêm depois.
 - A busca aceita as palavras em qualquer ordem, vale para todos os temas e reconhece outros nomes da tarefa ("execução" acha "Cumprimento de sentença").
 - Link publicado não quebra: prompt fundido em outro entra no campo `replaces`.
 - Os prompts aparecem por tema, na ordem de uso no dia a dia, com o mais usado primeiro.

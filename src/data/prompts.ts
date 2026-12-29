@@ -252,7 +252,7 @@ const catalog: CatalogEntry[] = [
   {
     id: "p55", category: "pecas", kind: "peca", title: "Embargos de declaração",
     purpose: "Diz se cabem embargos e escreve a peça curta.",
-    keywords: "omissão contradição obscuridade",
+    keywords: "recurso omissão contradição obscuridade",
     needs: ["decisão completa", "petição com o ponto que ficou sem resposta", "data da ciência"],
     extras: ["objetivo: esclarecer, completar, corrigir ou prequestionar", "rito e tribunal"],
     task: "Verifique se a decisão tem omissão, contradição interna, obscuridade ou erro material e, se tiver, redija os embargos.",

@@ -31,7 +31,7 @@ O texto é o mesmo em qualquer IA. Ele foi escrito e testado primeiro no Claude.
 Menus conferidos em 29 de dezembro de 2026. Para pesquisar lei e jurisprudência, use com a pesquisa na internet ligada.
 
 <p align="center">
-  <img src="docs/lib.jpg" alt="Lista de prompts com filtros por tema e botão de copiar" width="820" />
+  <img src="docs/lib.jpg" alt="Busca, temas com contagem e lista de prompts com botão de copiar" width="820" />
 </p>
 
 ## O que tem na biblioteca

@@ -2,34 +2,55 @@
 
 ## Direção
 
-Página pública, clara e direta, para advogados que não entendem de IA. Segue o design system "Henrique Santana Advogados": base neutra clara, tipografia forte e um único destaque amarelo por seção. Simplicidade vem antes de tudo: o que não ajuda a escolher e copiar um prompt sai da página.
+Ferramenta de consulta para advogados que não entendem de IA. A página começa pela tarefa: título, uma frase, busca e lista. O que não ajuda a escolher, copiar ou usar um prompt sai da página.
+
+A organização é a de um índice ao lado da ficha: temas à esquerda, prompts à direita.
 
 ## Cena
 
 Um advogado abre a página no intervalo entre dois atendimentos, acha o prompt pelo nome da tarefa ("Petição inicial", "Leitura de intimação"), copia e cola na IA que usa.
 
+## O que vem da marca do escritório
+
+- Amarelo `#fae100`, em um único lugar: o tema selecionado. Sobre amarelo, só `tinta`.
+- Archivo nos títulos e Hanken Grotesk no texto.
+
+O resto deste guia pode mudar se deixar a página mais fácil de usar.
+
 ## Paleta
 
-Superfície `off` (#fafaf7), seção da biblioteca em `branco`, seção de cuidados em `off-profundo`, rodapé em `noite`. Texto em `tinta` e `grafite`. Amarelo (#fae100) só em um gesto por seção: o destaque da frase de abertura e o filtro selecionado. Sobre amarelo, só `tinta`. Sem modo escuro.
+Fundo `branco`. Seções "Como usar" e "Cuidados", item aberto ou sob o cursor em `fundo` (#f1f1ec). Botões da lista em `botao` (#d2d2cb), que se distingue do branco. Rodapé em `noite`. Texto em `tinta` e, no que é secundário, `grafite`. Sem modo escuro.
 
 ## Tipografia
 
-Archivo para títulos (peso 750 a 850, largura 105% a 115%) e Hanken Grotesk para o texto. Linha de leitura de 65 a 75 caracteres.
+- Títulos em Archivo, peso 600 e largura 108%. Só o nome da página, no cabeçalho, usa 700.
+- Título principal em até duas linhas, de 34 a 60px. Títulos de seção, de 28 a 36px; temas e subtítulos, 22px.
+- Texto corrido em 17px. Nada abaixo de 16px.
+- Escrita normal em tudo, inclusive nos botões: sem maiúsculas espaçadas.
+- Aspas curvas nos textos da página. Linha de até 75 caracteres.
 
 ## Componentes
 
-Lista de prompts agrupada por tema, na ordem de uso no dia a dia (petições primeiro). Cada linha mostra nome, uma frase do que faz e o botão "Copiar". Ao abrir o item, aparecem o que ter em mãos e "Ver o texto do prompt". O botão é contornado na lista e fica escuro no item aberto. Depois da cópia, um aviso na própria linha diz o próximo passo: colar na IA e trocar cada [preencher].
+- **Busca:** logo abaixo da frase de abertura, com a pergunta "O que você precisa fazer?".
+- **Temas:** coluna fixa com a contagem de cada um, que acompanha a busca. Em telas de até 860px, viram uma linha que desliza para o lado.
+- **Item da lista:** nome, uma frase e "Copiar". Ao abrir, aparecem o que ter em mãos e "Ver o texto do prompt". No item aberto, o botão fica escuro.
+- **Depois da cópia:** um aviso no próprio item diz o próximo passo, colar na IA e trocar cada [preencher].
+- **Exemplo:** mostra o que se preenche e o que a IA devolve. É sempre identificado como fictício.
+- **Sua IA:** tabela na ordem Claude, Gemini e ChatGPT, com as mesmas três perguntas e a data da conferência dos menus. No celular, um bloco por IA. Sem logotipos.
+- **Cantos:** 10px em botões, busca e painéis.
 
-A abertura diz a quantidade e a área ("65 prompts jurídicos prontos para copiar"), sem linha em maiúsculas acima do título. Em telas de até 600px, os temas ficam em uma linha que desliza para o lado, para o primeiro prompt aparecer logo.
+## Separação
 
-Botões em pílula, sem sombra em cards, separação por linha e espaço. Não exibir complexidade, arquitetura ou outros rótulos técnicos.
-
-A seção "Escolha a sua IA" tem uma coluna por ferramenta, na ordem Claude, Gemini e ChatGPT, com as mesmas três perguntas em cada uma (repetir a tarefa, lei e julgados, privacidade) e a data da conferência dos menus. Sem logotipos.
+Por espaço e por fundo. Sem linhas divisórias, sem sombras e sem contorno em botão.
 
 ## Não fazer
 
-Imagens ilustrativas, linha em maiúsculas espaçadas acima de título, símbolos genéricos de advocacia (§, balança, martelo), numeração decorativa, gradientes e mais de um destaque amarelo por seção.
+- Marca-texto ou faixa colorida atrás de palavras.
+- Linha em maiúsculas acima de título.
+- Título em duas frases curtas de contraste ("Isto faz X. Você faz Y.").
+- Três cartões iguais lado a lado.
+- Imagens ilustrativas, símbolos genéricos de advocacia (§, balança, martelo), gradientes e numeração decorativa. Número só em passos que têm ordem.
 
 ## Movimento
 
-Microinterações discretas: hover, foco, expansão e confirmação de cópia. Respeitar `prefers-reduced-motion`.
+Microinterações discretas: cursor, foco, abertura do item e confirmação de cópia. Respeitar `prefers-reduced-motion`.
