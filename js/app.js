@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const promptId = window.location.hash.slice(1);
     if (!promptId || sectionIds.includes(promptId)) return;
 
-    const card = document.getElementById(promptId);
+    const card = document.getElementById(promptId)?.closest('.prompt-card');
     const details = card?.querySelector('details');
     if (!card || !details) return;
 

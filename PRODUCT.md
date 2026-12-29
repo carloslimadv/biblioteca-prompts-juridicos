@@ -1,10 +1,10 @@
-# Prompts jurídicos para Claude
+# Prompts jurídicos para Claude, Gemini e ChatGPT
 
 register: brand
 
 ## Usuários
 
-Advogados brasileiros, sócios de escritórios, coordenadores jurídicos e profissionais que usam modelos de IA para acelerar pesquisa, redação, revisão, gestão e comunicação jurídica sem abrir mão de validação humana.
+Advogados brasileiros de escritório pequeno, sobretudo quem está começando a usar IA, seja qual for a ferramenta escolhida. O Claude é a mais usada pelo público e serve de referência para escrever e testar.
 
 ## Propósito
 
@@ -16,10 +16,15 @@ Sóbrio, técnico, direto e responsável. A página deve parecer feita por quem 
 
 ## Princípios
 
-- Cada prompt deve separar objetivo, material, evidências, critérios de sucesso, limites de autonomia, formato de saída e regras de parada.
-- O contrato editorial deve permanecer independente de fornecedor, com revisões metodológicas datadas conforme a documentação oficial vigente.
+- Um só texto por tarefa, que funcione em qualquer IA: sem nome de modelo, de produto ou comando de aplicativo. O que muda de uma ferramenta para outra fica na página, em "Escolha a sua IA".
+- Estrutura única: material a preencher, tarefa, entrega, regras, cuidados da tarefa, o que fazer se faltar informação e repetição do pedido no fim.
+- O título promete o que o prompt entrega: se o nome é de peça, sai a minuta, separada da nota interna.
+- Lei, prazo e julgado não ficam fixos no prompt, porque envelhecem. O prompt manda a IA pesquisar e marcar o que não confirmou.
+- As instruções falam com a IA, em tom normal, e dizem o que fazer. Proibição só quando evita um erro concreto da tarefa.
+- A revisão do método é datada (`promptMethod`) e segue a documentação oficial de Anthropic, Google e OpenAI.
 - A biblioteca deve reforçar revisão humana, checagem de fontes e limites éticos.
 - A interface deve ser simples para quem não entende de IA: nome da tarefa, o que ter em mãos e botão de copiar. Nada de rótulos técnicos.
+- Link publicado não quebra: prompt fundido em outro entra no campo `replaces`.
 - Os prompts aparecem por tema, na ordem de uso no dia a dia, com o mais usado primeiro.
 - A publicação deve ser simples: HTML estático e GitHub Pages.
 
