@@ -30,6 +30,8 @@ Biblioteca pública de prompts jurídicos em pt-BR, publicada em https://carlosl
 - Não cite modelo ou produto de IA no texto dos prompts: eles servem para qualquer IA. O Claude é a referência para escrever e testar.
 - Não fixe lei, prazo ou julgado no prompt; ele manda pesquisar e marcar o que não foi confirmado.
 - Ao fundir ou retirar um prompt, registre o id antigo em `replaces`. Prompt novo recebe o id seguinte ao maior já usado. Atualize a faixa de ids publicados no teste.
+- Prompt novo ganha `keywords` quando o advogado puder procurá-lo por outro nome. Elas servem só à busca e não aparecem na página.
+- Ao mudar o visual da abertura ou da lista, refaça as capturas em `docs/`.
 - Ao mudar a quantidade de prompts, atualize o `README.md`, as capturas em `docs/` e a `public/previa.png`, que trazem o número.
 - Ao rever o método ou os menus das ferramentas, atualize a data em `promptMethod` e no `README.md`.
 - Textos em pt-BR.

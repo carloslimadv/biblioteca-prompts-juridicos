@@ -23,7 +23,7 @@ const filterChipsHtml = [{ id: 'all', label: 'Todos' }, ...categories]
   .join('');
 
 const promptCardHtml = (prompt, categoryLabel) => {
-  const searchAttr = `${prompt.title} ${prompt.purpose} ${categoryLabel} ${prompt.needs.join(' ')}`;
+  const searchAttr = `${prompt.title} ${prompt.purpose} ${categoryLabel} ${prompt.needs.join(' ')} ${prompt.keywords}`;
   const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
   const folderNote = prompt.folder
     ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
@@ -45,13 +45,14 @@ const promptCardHtml = (prompt, categoryLabel) => {
                     <p class="needs-title">Tenha em mãos</p>
                     <ul>${needsList}</ul>
                   </div>
-                  <button class="button button-dark" type="button" data-copy-prompt>Copiar prompt</button>
                   <details class="prompt-text">
                     <summary>Ver o texto do prompt</summary>
                     <pre>${escapeHtml(prompt.prompt)}</pre>
                   </details>
                 </div>
               </details>
+              <button class="copy-button" type="button" data-copy-prompt><span data-copy-label>Copiar</span><span class="visually-hidden"> o prompt ${escapeHtml(prompt.title)}</span></button>
+              <p class="copy-status" role="status"></p>
             </article>`;
 };
 
@@ -108,12 +109,11 @@ const html = `<!doctype html>
       <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <p class="kicker">Biblioteca gratuita · ${totalPrompts} prompts</p>
-            <h1>Prompts prontos para o dia a dia do escritório.</h1>
-            <p class="lead">Copie, cole no Claude, no Gemini ou no ChatGPT, preencha os campos entre colchetes e revise o resultado. <mark>Não precisa entender de IA.</mark></p>
+            <h1>${totalPrompts} prompts jurídicos prontos para copiar.</h1>
+            <p class="lead">Uma biblioteca gratuita para o dia a dia do escritório. Funciona no Claude, no Gemini e no ChatGPT. <mark>Não precisa entender de IA.</mark></p>
             <div class="hero-actions">
               <a class="button button-dark" href="#biblioteca">Ver os prompts</a>
-              <a class="text-link" href="#como-usar">Como usar em 3 passos</a>
+              <a class="text-link" href="#como-usar">Como usar na sua IA</a>
             </div>
           </div>
           <ol class="steps">
@@ -136,7 +136,7 @@ const html = `<!doctype html>
           <div class="chips" role="group" aria-label="Filtrar por assunto">${filterChipsHtml}
           </div>
           <p class="visually-hidden" id="results-count" aria-live="polite">${totalPrompts} prompts encontrados</p>
-          <p class="empty-state" id="empty-state" hidden>Nenhum prompt encontrado. Tente outra palavra.</p>
+          <p class="empty-state" id="empty-state" hidden>Nenhum prompt encontrado. Tente outra palavra ou escolha um tema acima.</p>
           ${groupsHtml}
         </div>
       </section>
@@ -149,13 +149,13 @@ const html = `<!doctype html>
             <article>
               <h3>Claude</h3>
               <p><strong>Para repetir a tarefa:</strong> crie um Projeto e salve o prompt nas instruções dele.</p>
-              <p><strong>Para trabalhar na pasta do caso:</strong> use o Cowork, no aplicativo de computador (planos pagos).</p>
+              <p><strong>Para lei e julgados:</strong> toque em "+" e marque "Busca na web" (no iPhone, em Configurações, Capacidades). Se a opção não aparecer, o Claude pesquisa sozinho quando é útil.</p>
               <p><strong>Privacidade:</strong> em Configurações, Privacidade, desligue a opção de ajudar a melhorar os modelos de IA.</p>
             </article>
             <article>
               <h3>Gemini</h3>
               <p><strong>Para repetir a tarefa:</strong> em Personalizar, Habilidades, crie uma habilidade com o prompt e chame-a com "/". Ela substituiu os Gems nas contas pessoais.</p>
-              <p><strong>Para casos longos:</strong> nos planos Pro e Ultra, escolha o Gemini 4 Neon no menu de modelos.</p>
+              <p><strong>Para lei e julgados:</strong> em Adicionar arquivos, escolha Deep Research. Abra os links do botão Fontes para conferir.</p>
               <p><strong>Privacidade:</strong> em Configurações, Histórico do Gemini, desmarque "Conteúdo do chat".</p>
             </article>
             <article>
@@ -165,6 +165,7 @@ const html = `<!doctype html>
               <p><strong>Privacidade:</strong> em Configurações, Controles de dados, desligue "Melhorar o modelo para todo mundo".</p>
             </article>
           </div>
+          <p class="how-note">Alguns prompts funcionam melhor com a pasta do caso aberta no computador. No Claude, isso se faz pelo Cowork, no aplicativo de computador (planos pagos).</p>
           <p class="how-note">Menus conferidos nas páginas de ajuda de cada empresa em ${promptMethod.reviewedOn}. Eles mudam com frequência e podem variar conforme o plano.</p>
         </div>
       </section>

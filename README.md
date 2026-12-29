@@ -15,7 +15,7 @@
 
 ## Como usar
 
-1. **Escolha o prompt da tarefa.** Os prompts têm nome de tarefa: "Petição inicial", "Réplica", "Leitura de intimação".
+1. **Escolha o prompt da tarefa e toque em "Copiar".** Os prompts têm nome de tarefa: "Petição inicial", "Réplica", "Leitura de intimação".
 2. **Cole na sua IA e preencha.** Troque cada `[preencher]` pelo dado do caso ou escreva "anexo" e envie o arquivo. O que você não tiver pode ficar como está: a IA trata como informação ausente.
 3. **Revise antes de usar.** Onde aparecer `[CONFERIR EM FONTE OFICIAL]`, a IA não conseguiu confirmar a informação. Citação sem essa marca também precisa ser conferida.
 
@@ -25,6 +25,7 @@ O texto é o mesmo em qualquer IA. Ele foi escrito e testado primeiro no Claude.
 | --- | --- | --- | --- |
 | Tarefa única | Conversa | Conversa | Conversa |
 | Tarefa que se repete | Instruções de um Projeto | Habilidade (substituiu os Gems nas contas pessoais) | Instruções de um Projeto |
+| Pesquisar lei e julgados | "+", Busca na web (no iPhone, Configurações, Capacidades) | Adicionar arquivos, Deep Research | "+", pesquisa na web |
 | Impedir o uso das conversas para treinar modelos | Configurações, Privacidade | Configurações, Histórico do Gemini | Configurações, Controles de dados |
 
 Menus conferidos em 29 de dezembro de 2026. Para pesquisar lei e jurisprudência, use com a pesquisa na internet ligada.
@@ -73,7 +74,7 @@ npm run build   # gera dist/index.html; abra o arquivo no navegador
 
 Basta ter o Node 22.18 ou mais novo: o projeto não tem dependências para instalar.
 
-- Prompts, nomes e ordem: `src/data/prompts.ts`. Cada item da lista `catalog` é um prompt, e a ordem dela é a ordem da página. As regras comuns ficam no começo do arquivo.
+- Prompts, nomes e ordem: `src/data/prompts.ts`. Cada item da lista `catalog` é um prompt, e a ordem dela é a ordem da página. O campo `keywords` guarda outros nomes da tarefa, usados só na busca. As regras comuns ficam no começo do arquivo.
 - Página: `build.js`, `styles/global.css` e `js/app.js`, em HTML, CSS e JavaScript puros. O build junta tudo em um único arquivo.
 - Produto e visual: `PRODUCT.md` e `DESIGN.md`.
 - Guia para agentes de IA, com o mapa dos arquivos e as regras: `AGENTS.md`.
