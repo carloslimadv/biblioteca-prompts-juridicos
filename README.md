@@ -76,6 +76,7 @@ Basta ter o Node 22.18 ou mais novo: o projeto não tem dependências para insta
 - Prompts, nomes e ordem: `src/data/prompts.ts`. Cada item da lista `catalog` é um prompt, e a ordem dela é a ordem da página. As regras comuns ficam no começo do arquivo.
 - Página: `build.js`, `styles/global.css` e `js/app.js`, em HTML, CSS e JavaScript puros. O build junta tudo em um único arquivo.
 - Produto e visual: `PRODUCT.md` e `DESIGN.md`.
+- Guia para agentes de IA, com o mapa dos arquivos e as regras: `AGENTS.md`.
 - Publicação: GitHub Pages, automática a cada push na `main`, depois que os testes passam.
 
 ### Licença
