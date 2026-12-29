@@ -1,31 +1,15 @@
 {
   "name": "biblioteca-prompts-juridicos",
+  "description": "Biblioteca gratuita de prompts jurídicos em português para Claude, Gemini e ChatGPT.",
+  "author": "Carlos Henrique Santana Lima (https://henriquesantana.adv.br/)",
+  "private": true,
   "type": "module",
-  "version": "0.0.1",
-  "private": false,
+  "license": "(MIT AND CC-BY-4.0)",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "npm run build && node dev.js",
     "build": "node build.js",
-    "preview": "node dev.js",
-    "test": "vitest run"
-  },
-  "dependencies": {},
-  "devDependencies": {
-    "vitest": "^4.1.9"
-  },
-  "description": "Biblioteca gratuita de prompts jurídicos em português para Claude, Gemini e ChatGPT.",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/carloslimadv/biblioteca-prompts-juridicos.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/carloslimadv/biblioteca-prompts-juridicos/issues"
-  },
-  "homepage": "https://github.com/carloslimadv/biblioteca-prompts-juridicos#readme"
+    "test": "node --test"
+  }
 }
