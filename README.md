@@ -63,7 +63,7 @@ São instruções, não garantias: a IA pode errar mesmo assim.
 
 ## Cuidados
 
-A IA prepara; quem assina é você. Confira lei, jurisprudência, prazo e valor na fonte oficial. Proteja o sigilo e, antes de usar IA em um caso, informe o cliente e peça autorização por escrito, como orienta a [Recomendação 001/2024 do Conselho Federal da OAB](https://s.oab.org.br/arquivos/2024/11/7160d4fe-9449-4aed-80bc-a2d7ac1f5d2f.pdf). Conteúdo de redes passa pelo Provimento 205/2021. Os prompts são material de apoio e não substituem a análise do advogado.
+A IA prepara; quem assina é você. Confira lei, jurisprudência, prazo e valor na fonte oficial. Conteúdo de redes passa pelo Provimento 205/2021. Os prompts são material de apoio e não substituem a análise do advogado.
 
 ## Para quem vai mexer no código
 
