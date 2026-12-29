@@ -1,83 +1,29 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-// Import data from TypeScript source
 import { categories, promptMethod, prompts } from './src/data/prompts.ts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const outputDir = path.join(__dirname, 'dist');
+process.chdir(import.meta.dirname);
 
-// Start clean so files removed from the source cannot linger in a deployment.
-fs.rmSync(outputDir, { recursive: true, force: true });
-fs.mkdirSync(outputDir, { recursive: true });
+const escapeHtml = (text) =>
+  text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-function escapeHtml(str) {
-  if (str == null) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-// 1. Copy static assets to the isolated publish directory.
-const publicDir = path.join(__dirname, 'public');
-if (fs.existsSync(publicDir)) {
-  const publicFiles = fs.readdirSync(publicDir);
-  for (const file of publicFiles) {
-    fs.cpSync(path.join(publicDir, file), path.join(outputDir, file), { recursive: true });
-  }
-}
-for (const directory of ['js', 'styles']) {
-  fs.cpSync(path.join(__dirname, directory), path.join(outputDir, directory), { recursive: true });
-}
-console.log('Copied static assets to dist');
-
-// 2. Generate prompts.json
-const promptsJsonData = prompts.map((prompt) => ({
-  id: prompt.id,
-  prompt: prompt.prompt,
-}));
-
-fs.writeFileSync(
-  path.join(outputDir, 'prompts.json'),
-  JSON.stringify(promptsJsonData, null, 2),
-  'utf-8'
-);
-console.log('Generated prompts.json');
-
-// 3. Group prompts by category, keeping the catalog order.
 const totalPrompts = prompts.length;
 const canonicalUrl = 'https://carloslimadv.github.io/biblioteca-prompts-juridicos/';
-const instagramUrl = 'https://www.instagram.com/henriquesantana.adv/';
-const supportUrl = 'https://www.buymeacoffee.com/carloslimadv';
-const repositoryUrl = 'https://github.com/carloslimadv/biblioteca-prompts-juridicos';
 const fontStylesheet =
   'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Hanken+Grotesk:wght@400..700&display=swap';
 
-const groups = categories
-  .filter((category) => category.id !== 'all')
-  .map((category) => ({ ...category, items: prompts.filter((prompt) => prompt.category === category.id) }))
-  .filter((group) => group.items.length > 0);
-
 const guideLinks = new Intl.ListFormat('pt-BR').format(
-  promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.name)}</a>`)
+  promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${guide.name}</a>`)
 );
 
-const countLabel = (count) => `${count} prompt${count === 1 ? '' : 's'}`;
-
-const filterChipsHtml = categories
+const filterChipsHtml = [{ id: 'all', label: 'Todos' }, ...categories]
   .map(
-    (category) => `
-          <button class="chip" type="button" data-category-filter="${category.id}" aria-pressed="${category.id === 'all' ? 'true' : 'false'}">${escapeHtml(category.label)}</button>`
+    ({ id, label }) => `
+            <button class="chip" type="button" data-category-filter="${id}" aria-pressed="${id === 'all'}">${label}</button>`
   )
   .join('');
 
-const promptCardHtml = (prompt) => {
-  const searchAttr = `${prompt.title} ${prompt.purpose} ${prompt.categoryLabel} ${prompt.needs.join(' ')}`;
+const promptCardHtml = (prompt, categoryLabel) => {
+  const searchAttr = `${prompt.title} ${prompt.purpose} ${categoryLabel} ${prompt.needs.join(' ')}`;
   const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
   const folderNote = prompt.folder
     ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
@@ -86,7 +32,7 @@ const promptCardHtml = (prompt) => {
   const oldAnchors = prompt.replaces.map((id) => `<span id="${id}"></span>`).join('');
 
   return `
-            <article id="${prompt.id}" class="prompt-card" data-prompt-id="${prompt.id}" data-category="${prompt.category}" data-search="${escapeHtml(searchAttr)}">${oldAnchors}
+            <article id="${prompt.id}" class="prompt-card" data-search="${escapeHtml(searchAttr)}">${oldAnchors}
               <details>
                 <summary>
                   <span class="prompt-title">${escapeHtml(prompt.title)}</span>
@@ -102,24 +48,25 @@ const promptCardHtml = (prompt) => {
                   <button class="button button-dark" type="button" data-copy-prompt>Copiar prompt</button>
                   <details class="prompt-text">
                     <summary>Ver o texto do prompt</summary>
-                    <pre id="prompt-text-${prompt.id}" data-loaded="false">Carregando…</pre>
+                    <pre>${escapeHtml(prompt.prompt)}</pre>
                   </details>
                 </div>
               </details>
             </article>`;
 };
 
-const groupsHtml = groups
-  .map(
-    (group) => `
-          <section class="prompt-group" data-group="${group.id}" aria-labelledby="grupo-${group.id}">
-            <h3 id="grupo-${group.id}"><span>${escapeHtml(group.label)}</span><small data-group-count>${countLabel(group.items.length)}</small></h3>
-            ${group.items.map(promptCardHtml).join('')}
-          </section>`
-  )
+const groupsHtml = categories
+  .map(({ id, label }) => {
+    const items = prompts.filter((prompt) => prompt.category === id);
+    return `
+          <section class="prompt-group" data-group="${id}" aria-labelledby="grupo-${id}">
+            <h3 id="grupo-${id}"><span>${label}</span><small data-group-count>${items.length} prompt${items.length === 1 ? '' : 's'}</small></h3>
+            ${items.map((prompt) => promptCardHtml(prompt, label)).join('')}
+          </section>`;
+  })
   .join('');
 
-const htmlContent = `<!doctype html>
+const html = `<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
@@ -129,7 +76,10 @@ const htmlContent = `<!doctype html>
     <meta property="og:description" content="${totalPrompts} prompts prontos para o dia a dia do escritório: petições, prazos, clientes e gestão." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${canonicalUrl}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${canonicalUrl}hero.jpg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="1000" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fafaf7" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="${canonicalUrl}" />
@@ -139,8 +89,8 @@ const htmlContent = `<!doctype html>
     <noscript><link rel="stylesheet" href="${fontStylesheet}" /></noscript>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" href="favicon.ico" />
-    <link rel="stylesheet" href="styles/global.css" />
     <title>Prompts jurídicos para Claude, Gemini e ChatGPT</title>
+    <style>${fs.readFileSync('styles/global.css', 'utf8')}</style>
   </head>
   <body>
     <a class="skip-link" href="#biblioteca">Ir para os prompts</a>
@@ -154,7 +104,7 @@ const htmlContent = `<!doctype html>
         </nav>
       </div>
     </header>
-    <main id="topo" data-prompts-url="prompts.json">
+    <main id="topo">
       <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
@@ -215,7 +165,7 @@ const htmlContent = `<!doctype html>
               <p><strong>Privacidade:</strong> em Configurações, Controles de dados, desligue "Melhorar o modelo para todo mundo".</p>
             </article>
           </div>
-          <p class="how-note">Menus conferidos nas páginas de ajuda de cada empresa em ${escapeHtml(promptMethod.reviewedOn)}. Eles mudam com frequência e podem variar conforme o plano.</p>
+          <p class="how-note">Menus conferidos nas páginas de ajuda de cada empresa em ${promptMethod.reviewedOn}. Eles mudam com frequência e podem variar conforme o plano.</p>
         </div>
       </section>
 
@@ -235,16 +185,21 @@ const htmlContent = `<!doctype html>
       <div class="wrap footer-row">
         <span class="brand brand-light">Prompts jurídicos</span>
         <nav aria-label="Links do projeto">
-          <a href="${instagramUrl}" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <a href="${supportUrl}" target="_blank" rel="noopener noreferrer">Apoiar o projeto</a>
-          <a href="${repositoryUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://henriquesantana.adv.br/" target="_blank" rel="noopener noreferrer">Site do autor</a>
+          <a href="https://www.instagram.com/henriquesantana.adv/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.buymeacoffee.com/carloslimadv" target="_blank" rel="noopener noreferrer">Apoiar o projeto</a>
+          <a href="https://github.com/carloslimadv/biblioteca-prompts-juridicos" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
-        <p class="footer-note">Material de apoio gratuito. Revisão humana obrigatória antes de qualquer uso profissional. Prompts revistos em ${escapeHtml(promptMethod.reviewedOn)} segundo as orientações oficiais de ${guideLinks}.</p>
+        <p class="footer-note">Por Carlos Henrique Santana Lima. Prompts sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Material de apoio gratuito. Revisão humana obrigatória antes de qualquer uso profissional. Prompts revistos em ${promptMethod.reviewedOn} segundo as orientações oficiais de ${guideLinks}.</p>
       </div>
     </footer>
-    <script src="js/app.js" type="module"></script>
+    <script type="module">${fs.readFileSync('js/app.js', 'utf8')}</script>
   </body>
 </html>
 `;
-fs.writeFileSync(path.join(outputDir, 'index.html'), htmlContent, 'utf-8');
-console.log('Generated index.html');
+
+fs.rmSync('dist', { recursive: true, force: true });
+fs.cpSync('public', 'dist', { recursive: true });
+fs.copyFileSync('docs/hero.jpg', 'dist/hero.jpg'); // imagem da prévia do link em redes e no WhatsApp
+fs.writeFileSync('dist/index.html', html);
+console.log(`dist/index.html gerado com ${totalPrompts} prompts`);

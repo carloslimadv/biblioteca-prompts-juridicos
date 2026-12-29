@@ -67,16 +67,20 @@ A IA prepara; quem assina é você. Confira lei, jurisprudência, prazo e valor 
 ## Para quem vai mexer no código
 
 ```bash
-npm ci
-npm run dev     # gera a página e abre um servidor local
 npm test
-npm run build
+npm run build   # gera dist/index.html; abra o arquivo no navegador
 ```
 
+Basta ter o Node 22.18 ou mais novo: o projeto não tem dependências para instalar.
+
 - Prompts, nomes e ordem: `src/data/prompts.ts`. Cada item da lista `catalog` é um prompt, e a ordem dela é a ordem da página. As regras comuns ficam no começo do arquivo.
-- Página: `build.js`, `styles/global.css` e `js/app.js`, em HTML, CSS e JavaScript puros.
+- Página: `build.js`, `styles/global.css` e `js/app.js`, em HTML, CSS e JavaScript puros. O build junta tudo em um único arquivo.
 - Produto e visual: `PRODUCT.md` e `DESIGN.md`.
-- Publicação: GitHub Pages, automática a cada push na `main`.
+- Publicação: GitHub Pages, automática a cada push na `main`, depois que os testes passam.
+
+### Licença
+
+Os prompts e textos estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br): use, adapte e compartilhe, inclusive em trabalho remunerado, com crédito a Carlos Henrique Santana Lima. A petição ou mensagem que você produzir com eles não precisa de crédito. O código está sob MIT. Detalhes em [LICENSE](LICENSE).
 
 ### Referências
 
@@ -85,5 +89,6 @@ Os prompts seguem as orientações oficiais da [Anthropic](https://platform.clau
 ---
 
 <p align="center">
+  Por <a href="https://henriquesantana.adv.br/">Carlos Henrique Santana Lima</a><br />
   Gostou? <a href="https://www.buymeacoffee.com/carloslimadv">Apoie o projeto</a> · <a href="https://www.instagram.com/henriquesantana.adv/">Instagram</a>
 </p>

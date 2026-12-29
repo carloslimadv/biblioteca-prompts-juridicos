@@ -1,19 +1,7 @@
-export type PromptCategory =
-  | "pecas"
-  | "prazos"
-  | "caso"
-  | "extrajudicial"
-  | "estrategia"
-  | "pesquisa"
-  | "cliente"
-  | "ia"
-  | "escritorio"
-  | "marketing";
-
 // O tipo da tarefa decide quais regras entram no texto (ver buildPrompt).
-export type PromptKind = "peca" | "documento" | "analise" | "pesquisa" | "mensagem" | "gestao" | "conteudo";
+type PromptKind = "peca" | "documento" | "analise" | "pesquisa" | "mensagem" | "gestao" | "conteudo";
 
-export type PromptDraft = {
+type PromptDraft = {
   title: string;
   kind: PromptKind;
   task: string;
@@ -30,22 +18,10 @@ export type PromptDraft = {
 
 type CatalogEntry = PromptDraft & {
   id: string;
-  category: PromptCategory;
+  category: (typeof categories)[number]["id"];
   purpose: string;
   /** Prompts antigos absorvidos por este; mantém os links antigos funcionando. */
   replaces?: string[];
-};
-
-export type LegalPrompt = {
-  id: string;
-  title: string;
-  category: PromptCategory;
-  categoryLabel: string;
-  purpose: string;
-  needs: string[];
-  folder: boolean;
-  replaces: string[];
-  prompt: string;
 };
 
 export const promptMethod = {
@@ -55,11 +31,10 @@ export const promptMethod = {
     { name: "Google", url: "https://aistudio.google.com/docs/prompting-strategies" },
     { name: "OpenAI", url: "https://developers.openai.com/api/docs/guides/prompt-engineering" },
   ],
-} as const;
+};
 
 // Ordem de exibição: dos temas mais usados no dia a dia aos de gestão.
-export const categories: Array<{ id: "all" | PromptCategory; label: string }> = [
-  { id: "all", label: "Todos" },
+export const categories = [
   { id: "pecas", label: "Petições e recursos" },
   { id: "prazos", label: "Prazos e intimações" },
   { id: "caso", label: "Caso novo e documentos" },
@@ -70,9 +45,7 @@ export const categories: Array<{ id: "all" | PromptCategory; label: string }> = 
   { id: "ia", label: "Uso seguro da IA" },
   { id: "escritorio", label: "Gestão do escritório" },
   { id: "marketing", label: "Conteúdo e marketing" },
-];
-
-const categoryLabels = Object.fromEntries(categories.map((category) => [category.id, category.label])) as Record<PromptCategory, string>;
+] as const;
 
 const legalRules = `- Use somente o que está no material, nos arquivos anexados e nas fontes que você abrir nesta conversa. Campo que continuar com [preencher] está vazio: trate como informação ausente, sem supor.
 - Indique de onde veio cada fato relevante (documento e página, folha ou ID) e diga se ele é alegação, prova ou inferência sua. Documento que falta não prova que o fato não existiu.
@@ -1178,14 +1151,8 @@ const catalog: CatalogEntry[] = [
   },
 ];
 
-export const prompts: LegalPrompt[] = catalog.map((entry) => ({
-  id: entry.id,
-  title: entry.title,
-  category: entry.category,
-  categoryLabel: categoryLabels[entry.category],
-  purpose: entry.purpose,
-  needs: entry.needs,
-  folder: Boolean(entry.folder),
+export const prompts = catalog.map((entry) => ({
+  ...entry,
   replaces: entry.replaces ?? [],
   prompt: buildPrompt(entry),
 }));

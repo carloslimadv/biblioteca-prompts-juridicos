@@ -1,0 +1,43 @@
+Este projeto tem duas licenças.
+
+1. PROMPTS E DEMAIS TEXTOS (src/data/prompts.ts, os textos da página, README e imagens)
+
+Copyright (c) 2026 Carlos Henrique Santana Lima
+
+Site: https://henriquesantana.adv.br/
+Instagram: https://www.instagram.com/henriquesantana.adv/
+
+Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)
+Resumo: https://creativecommons.org/licenses/by/4.0/deed.pt-br
+Texto legal: https://creativecommons.org/licenses/by/4.0/legalcode.pt
+
+Você pode usar, copiar, adaptar e redistribuir, inclusive em trabalho
+remunerado, desde que dê o crédito, inclua o link da licença e indique se fez
+mudanças. Crédito sugerido:
+
+  Prompts jurídicos, de Carlos Henrique Santana Lima (CC BY 4.0)
+  https://github.com/carloslimadv/biblioteca-prompts-juridicos
+
+O texto que você produz com a ajuda dos prompts é seu: petição, contrato ou
+mensagem não precisa de crédito.
+
+2. CÓDIGO (build.js, js/, styles/, testes e configuração)
+
+MIT License
+
+Copyright (c) 2026 Carlos Henrique Santana Lima
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
