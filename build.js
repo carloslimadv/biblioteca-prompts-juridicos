@@ -201,7 +201,6 @@ const html = `<!doctype html>
           <ul>
             <li>Confira lei, jurisprudência, prazo e valor na fonte oficial. A responsabilidade pelo texto é de quem assina.</li>
             <li>Onde aparecer [CONFERIR EM FONTE OFICIAL], a IA não conseguiu confirmar. Citação sem essa marca também precisa ser conferida.</li>
-            <li>Não envie dado de cliente sem necessidade. Antes de usar IA em um caso, informe o cliente e peça autorização por escrito, como orienta a Recomendação 001/2024 da OAB.</li>
             <li>Conteúdo para redes passa pelo Provimento 205/2021 da OAB.</li>
           </ul>
         </div>
