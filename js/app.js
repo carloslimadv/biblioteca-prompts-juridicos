@@ -27,22 +27,44 @@ function searchTerms() {
   return (useful.length ? useful : words).map((word) => ` ${stem(word)}`);
 }
 
-function applyFilters() {
+const matches = (text, terms) => terms.every((term) => text.includes(term));
+
+function matchingCards() {
   const terms = searchTerms();
+  const found = cards.filter((card) => matches(searchTexts.get(card), terms));
+  if (found.length) return new Set(found);
+  // Sem prompt com essas palavras, vale o nome do tema: "marketing", por exemplo.
+  return new Set(
+    cards.filter((card) => {
+      const theme = card.closest('.prompt-group').querySelector('h3').textContent;
+      return matches(`${searchTexts.get(card)} ${normalize(theme)}`, terms);
+    }),
+  );
+}
+
+function applyFilters() {
+  const matched = matchingCards();
+  const found = { all: 0 };
   let visible = 0;
 
   for (const group of groups) {
-    const inCategory = activeCategory === 'all' || group.dataset.group === activeCategory;
-    let shown = 0;
+    const theme = group.dataset.group;
+    const inTheme = activeCategory === 'all' || theme === activeCategory;
+    found[theme] = 0;
     for (const card of group.querySelectorAll('.prompt-card')) {
-      card.hidden = !inCategory || !terms.every((term) => searchTexts.get(card).includes(term));
-      if (!card.hidden) shown += 1;
+      const match = matched.has(card);
+      if (match) found[theme] += 1;
+      card.hidden = !(match && inTheme);
     }
-    group.hidden = shown === 0;
-    group.querySelector('[data-group-count]').textContent = `${shown} ${plural(shown, 'prompt')}`;
-    visible += shown;
+    found.all += found[theme];
+    group.hidden = !inTheme || found[theme] === 0;
+    if (inTheme) visible += found[theme];
   }
 
+  // A contagem ao lado de cada tema acompanha a busca.
+  for (const button of categoryButtons) {
+    button.querySelector('[data-theme-count]').textContent = found[button.dataset.categoryFilter];
+  }
   document.querySelector('#results-count').textContent =
     `${visible} ${plural(visible, 'prompt')} ${plural(visible, 'encontrado')}`;
   document.querySelector('#empty-state').hidden = visible !== 0;
@@ -59,7 +81,7 @@ searchInput.addEventListener('input', () => {
   // A busca vale para todos os temas.
   if (activeCategory !== 'all') {
     selectCategory('all');
-    document.querySelector('.chips').scrollLeft = 0;
+    document.querySelector('.themes').scrollLeft = 0;
   }
   applyFilters();
 });
@@ -68,6 +90,9 @@ for (const button of categoryButtons) {
   button.addEventListener('click', () => {
     selectCategory(button.dataset.categoryFilter);
     applyFilters();
+    // Quem já desceu na lista volta ao começo dela.
+    const list = document.querySelector('#lista');
+    if (list.getBoundingClientRect().top < 0) list.scrollIntoView();
   });
 }
 
@@ -106,6 +131,11 @@ for (const button of document.querySelectorAll('[data-copy-prompt]')) {
 function openPromptFromHash() {
   const card = document.getElementById(location.hash.slice(1))?.closest('.prompt-card');
   if (!card) return;
+  if (card.hidden) {
+    searchInput.value = '';
+    selectCategory('all');
+    applyFilters();
+  }
   card.querySelector('details').open = true;
   card.scrollIntoView({ block: 'start' });
 }
