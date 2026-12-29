@@ -63,6 +63,10 @@ const groups = categories
   .map((category) => ({ ...category, items: prompts.filter((prompt) => prompt.category === category.id) }))
   .filter((group) => group.items.length > 0);
 
+const guideLinks = new Intl.ListFormat('pt-BR').format(
+  promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.name)}</a>`)
+);
+
 const countLabel = (count) => `${count} prompt${count === 1 ? '' : 's'}`;
 
 const filterChipsHtml = categories
@@ -75,12 +79,14 @@ const filterChipsHtml = categories
 const promptCardHtml = (prompt) => {
   const searchAttr = `${prompt.title} ${prompt.purpose} ${prompt.categoryLabel} ${prompt.needs.join(' ')}`;
   const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
-  const coworkNote = prompt.cowork
-    ? '<p class="cowork-note">Funciona melhor no Cowork, com a pasta do caso aberta.</p>'
+  const folderNote = prompt.folder
+    ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
     : '';
+  // Links antigos (#p13, por exemplo) continuam abrindo o prompt que absorveu aquele.
+  const oldAnchors = prompt.replaces.map((id) => `<span id="${id}"></span>`).join('');
 
   return `
-            <article id="${prompt.id}" class="prompt-card" data-prompt-id="${prompt.id}" data-category="${prompt.category}" data-search="${escapeHtml(searchAttr)}">
+            <article id="${prompt.id}" class="prompt-card" data-prompt-id="${prompt.id}" data-category="${prompt.category}" data-search="${escapeHtml(searchAttr)}">${oldAnchors}
               <details>
                 <summary>
                   <span class="prompt-title">${escapeHtml(prompt.title)}</span>
@@ -89,7 +95,7 @@ const promptCardHtml = (prompt) => {
                 </summary>
                 <div class="prompt-body">
                   <div class="prompt-needs">
-                    ${coworkNote}
+                    ${folderNote}
                     <p class="needs-title">Tenha em mãos</p>
                     <ul>${needsList}</ul>
                   </div>
@@ -118,8 +124,8 @@ const htmlContent = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="${totalPrompts} prompts jurídicos gratuitos em português, prontos para copiar e colar no Claude. Para advogados que não entendem de IA." />
-    <meta property="og:title" content="Prompts jurídicos para Claude" />
+    <meta name="description" content="${totalPrompts} prompts jurídicos gratuitos em português, prontos para copiar e colar no Claude, no Gemini ou no ChatGPT. Para advogados que não entendem de IA." />
+    <meta property="og:title" content="Prompts jurídicos para Claude, Gemini e ChatGPT" />
     <meta property="og:description" content="${totalPrompts} prompts prontos para o dia a dia do escritório: petições, prazos, clientes e gestão." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${canonicalUrl}" />
@@ -134,7 +140,7 @@ const htmlContent = `<!doctype html>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" href="favicon.ico" />
     <link rel="stylesheet" href="styles/global.css" />
-    <title>Prompts jurídicos para Claude</title>
+    <title>Prompts jurídicos para Claude, Gemini e ChatGPT</title>
   </head>
   <body>
     <a class="skip-link" href="#biblioteca">Ir para os prompts</a>
@@ -154,7 +160,7 @@ const htmlContent = `<!doctype html>
           <div class="hero-copy">
             <p class="kicker">Biblioteca gratuita · ${totalPrompts} prompts</p>
             <h1>Prompts prontos para o dia a dia do escritório.</h1>
-            <p class="lead">Copie, cole no Claude, preencha os campos entre colchetes e revise o resultado. <mark>Não precisa entender de IA.</mark></p>
+            <p class="lead">Copie, cole no Claude, no Gemini ou no ChatGPT, preencha os campos entre colchetes e revise o resultado. <mark>Não precisa entender de IA.</mark></p>
             <div class="hero-actions">
               <a class="button button-dark" href="#biblioteca">Ver os prompts</a>
               <a class="text-link" href="#como-usar">Como usar em 3 passos</a>
@@ -162,8 +168,8 @@ const htmlContent = `<!doctype html>
           </div>
           <ol class="steps">
             <li><span class="step-num">1</span><span><strong>Escolha o prompt da tarefa</strong>Petição, prazo, cliente ou gestão.</span></li>
-            <li><span class="step-num">2</span><span><strong>Cole no Claude e preencha</strong>Troque cada [preencher] pelo documento ou dado do caso.</span></li>
-            <li><span class="step-num">3</span><span><strong>Revise antes de usar</strong>O Claude marca o que não conseguiu confirmar.</span></li>
+            <li><span class="step-num">2</span><span><strong>Cole na sua IA e preencha</strong>Troque cada [preencher] pelo documento ou dado do caso.</span></li>
+            <li><span class="step-num">3</span><span><strong>Revise antes de usar</strong>O prompt manda a IA marcar o que não conseguiu confirmar.</span></li>
           </ol>
         </div>
       </section>
@@ -187,21 +193,29 @@ const htmlContent = `<!doctype html>
 
       <section class="how" id="como-usar" aria-labelledby="how-title">
         <div class="wrap">
-          <h2 id="how-title">Onde colar o prompt</h2>
+          <h2 id="how-title">Escolha a sua IA</h2>
+          <p class="how-lead">O texto do prompt é o mesmo nas três. Ele foi escrito primeiro para o Claude e segue também as orientações do Google e da OpenAI. Para uma tarefa só, cole na conversa, anexe os documentos e envie. Para lei e jurisprudência, use com a pesquisa na internet ligada.</p>
           <div class="how-grid">
             <article>
-              <h3>Na conversa do Claude</h3>
-              <p>Para uma tarefa só. Cole o prompt, anexe os documentos e envie.</p>
+              <h3>Claude</h3>
+              <p><strong>Para repetir a tarefa:</strong> crie um Projeto e salve o prompt nas instruções dele.</p>
+              <p><strong>Para trabalhar na pasta do caso:</strong> use o Cowork, no aplicativo de computador (planos pagos).</p>
+              <p><strong>Privacidade:</strong> em Configurações, Privacidade, desligue a opção de ajudar a melhorar os modelos de IA.</p>
             </article>
             <article>
-              <h3>Em um Projeto</h3>
-              <p>Para a tarefa que se repete toda semana. Salve o prompt nas instruções do Projeto e use sempre.</p>
+              <h3>Gemini</h3>
+              <p><strong>Para repetir a tarefa:</strong> em Personalizar, Habilidades, crie uma habilidade com o prompt e chame-a com "/". Ela substituiu os Gems nas contas pessoais.</p>
+              <p><strong>Para casos longos:</strong> nos planos Pro e Ultra, escolha o Gemini 4 Neon no menu de modelos.</p>
+              <p><strong>Privacidade:</strong> em Configurações, Histórico do Gemini, desmarque "Conteúdo do chat".</p>
             </article>
             <article>
-              <h3>No Cowork</h3>
-              <p>Quando o Claude precisa ler a pasta do caso no seu computador. Ele pede licença antes de mover ou apagar arquivos.</p>
+              <h3>ChatGPT</h3>
+              <p><strong>Para repetir a tarefa:</strong> crie um Projeto e salve o prompt nas instruções dele. Os GPTs personalizados foram descontinuados.</p>
+              <p><strong>Para lei e julgados:</strong> toque em "+" e escolha a pesquisa na web.</p>
+              <p><strong>Privacidade:</strong> em Configurações, Controles de dados, desligue "Melhorar o modelo para todo mundo".</p>
             </article>
           </div>
+          <p class="how-note">Menus conferidos nas páginas de ajuda de cada empresa em ${escapeHtml(promptMethod.reviewedOn)}. Eles mudam com frequência e podem variar conforme o plano.</p>
         </div>
       </section>
 
@@ -210,8 +224,8 @@ const htmlContent = `<!doctype html>
           <h2 id="care-title">A IA prepara. Quem assina é você.</h2>
           <ul>
             <li>Confira lei, jurisprudência, prazo e valor na fonte oficial antes de usar.</li>
-            <li>Onde aparecer [CONFERIR EM FONTE OFICIAL], o Claude não conseguiu confirmar.</li>
-            <li>Não envie dado de cliente sem necessidade; proteja o sigilo.</li>
+            <li>Onde aparecer [CONFERIR EM FONTE OFICIAL], a IA não conseguiu confirmar. Citação sem essa marca também precisa ser conferida.</li>
+            <li>Não envie dado de cliente sem necessidade. Antes de usar IA em um caso, informe o cliente e peça autorização por escrito, como orienta a Recomendação 001/2024 da OAB.</li>
             <li>Conteúdo para redes passa pelo Provimento 205/2021 da OAB.</li>
           </ul>
         </div>
@@ -225,7 +239,7 @@ const htmlContent = `<!doctype html>
           <a href="${supportUrl}" target="_blank" rel="noopener noreferrer">Apoiar o projeto</a>
           <a href="${repositoryUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
-        <p class="footer-note">Material de apoio gratuito. Revisão humana obrigatória antes de qualquer uso profissional. Prompts revistos em ${escapeHtml(promptMethod.reviewedOn)} segundo as <a href="${promptMethod.promptingGuide}" target="_blank" rel="noopener noreferrer">boas práticas da Anthropic</a>.</p>
+        <p class="footer-note">Material de apoio gratuito. Revisão humana obrigatória antes de qualquer uso profissional. Prompts revistos em ${escapeHtml(promptMethod.reviewedOn)} segundo as orientações oficiais de ${guideLinks}.</p>
       </div>
     </footer>
     <script src="js/app.js" type="module"></script>

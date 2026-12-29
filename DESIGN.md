@@ -6,7 +6,7 @@ Página pública, clara e direta, para advogados que não entendem de IA. Segue 
 
 ## Cena
 
-Um advogado abre a página no intervalo entre dois atendimentos, acha o prompt pelo nome da tarefa ("Petição inicial", "Leitura de intimação"), copia e cola no Claude.
+Um advogado abre a página no intervalo entre dois atendimentos, acha o prompt pelo nome da tarefa ("Petição inicial", "Leitura de intimação"), copia e cola na IA que usa.
 
 ## Paleta
 
@@ -19,6 +19,8 @@ Archivo para títulos (peso 750 a 850, largura 105% a 115%) e Hanken Grotesk par
 ## Componentes
 
 Lista de prompts agrupada por tema, na ordem de uso no dia a dia (petições primeiro). Cada item mostra nome, uma frase do que faz, o que ter em mãos e o botão "Copiar prompt"; o texto completo fica atrás de "Ver o texto do prompt". Botões em pílula, sem sombra em cards, separação por linha e espaço. Não exibir complexidade, arquitetura ou outros rótulos técnicos.
+
+A seção "Escolha a sua IA" tem uma coluna por ferramenta, na ordem Claude, Gemini e ChatGPT, com as mesmas perguntas em cada uma e a data da conferência dos menus. Sem logotipos.
 
 ## Não fazer
 

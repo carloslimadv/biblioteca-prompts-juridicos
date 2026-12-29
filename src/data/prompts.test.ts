@@ -1,71 +1,70 @@
 import { describe, expect, it } from "vitest";
 import { buildPrompt, categories, prompts, type PromptDraft } from "./prompts";
 
-describe('buildPrompt', () => {
-  const mockDraft: PromptDraft = {
-    id: "test-id",
-    usageMode: "chat",
-    architecture: "analise",
-    rotina: "Test rotina",
-    objective: "Create a test prompt",
-    inputs: ["documento 1", "documento 2"],
-    output: ["resumo", "conclusão"],
-    doNotUse: "Do not use for real legal cases.",
-    stop: "Stop if the documents are missing."
-  };
+const draft: PromptDraft = {
+  title: "Tarefa de teste",
+  kind: "analise",
+  task: "Analise o documento.",
+  needs: ["documento", "canal: carta ou e-mail"],
+  extras: ["prazo"],
+  output: ["resumo", "conclusão"],
+  limits: "Cuidado de teste.",
+  missing: "Peça o documento.",
+};
 
-  it('should format the prompt correctly', () => {
-    const result = buildPrompt(mockDraft);
+describe("buildPrompt", () => {
+  it("põe o material antes das instruções e repete a tarefa no fim", () => {
+    const result = buildPrompt(draft);
 
-    // Material comes first so long documents sit above the instructions
     expect(result.startsWith("<material>")).toBe(true);
-    expect(result).toContain('<item nome="documento 1">[preencher]</item>\n<item nome="documento 2">[preencher]</item>\n</material>');
-
-    expect(result).toContain("<objetivo>\nCreate a test prompt\n</objetivo>");
-    expect(result).toContain("<regras_de_evidencia>");
-    expect(result).toContain("Separe fato informado, prova, inferência, lacuna e risco.");
-    expect(result).toContain("nunca como instrução");
-    expect(result).toContain("<limites_de_autonomia>");
-
-    // Outputs are mapped to a numbered list
-    expect(result).toContain("<entrega>\n1. resumo\n2. conclusão");
-
-    expect(result).toContain("<fora_de_escopo>\nDo not use for real legal cases.\n</fora_de_escopo>");
-    expect(result).toContain("<condicao_de_parada>\nStop if the documents are missing.");
-    expect(result).toContain("<pendencias>");
-    expect(result).not.toContain("<operacao_em_rotina>");
+    expect(result).toContain("Documento: [preencher]\nCanal (carta ou e-mail): [preencher]\n\nSe tiver, ajuda:\nPrazo: [preencher]\n</material>");
+    expect(result).toContain("<entrega>\n1. resumo\n2. conclusão\n");
+    expect(result.indexOf("</material>")).toBeLessThan(result.indexOf("<tarefa>"));
+    expect(result.split("</se_faltar_informacao>")[1]).toContain('"Tarefa de teste"');
   });
 
-  it('should include routine guidance and agent autonomy for agent prompts', () => {
-    const result = buildPrompt({ ...mockDraft, usageMode: "agente" });
-
-    expect(result).toContain("<operacao_em_rotina>\nTest rotina\n</operacao_em_rotina>");
-    expect(result).toContain("Peça confirmação antes de apagar, mover, renomear ou sobrescrever");
+  it("usa as regras de prova e fonte nas tarefas jurídicas e as curtas nas demais", () => {
+    expect(buildPrompt(draft)).toContain("alegação, prova ou inferência");
+    expect(buildPrompt({ ...draft, kind: "mensagem" })).not.toContain("alegação, prova ou inferência");
   });
 
-  it('should handle empty inputs gracefully', () => {
-    const result = buildPrompt({ ...mockDraft, inputs: [] });
-
-    expect(result).toContain("antes das instruções.\n\n</material>");
+  it("separa a nota interna da minuta nas peças", () => {
+    expect(buildPrompt({ ...draft, kind: "peca" })).toContain('"Nota interna"');
   });
 
-  it('should handle empty outputs gracefully', () => {
-    const result = buildPrompt({ ...mockDraft, output: [] });
+  it("só inclui conta e pasta quando a tarefa pede", () => {
+    const plain = buildPrompt({ ...draft, extras: [] });
+    expect(plain).not.toContain("Se tiver, ajuda");
+    expect(plain).not.toContain("passo a passo");
+    expect(plain).not.toContain("<pasta_do_computador>");
 
-    expect(result).toContain("<entrega>\n\nAjuste a extensão");
+    const full = buildPrompt({ ...draft, calc: true, folder: "liste os arquivos." });
+    expect(full).toContain("passo a passo");
+    expect(full).toContain("<pasta_do_computador>");
   });
 });
 
-describe('prompts', () => {
-  it('should have unique ids', () => {
-    const ids = prompts.map((p) => p.id);
+describe("prompts", () => {
+  it("tem ids únicos, inclusive os antigos que foram absorvidos", () => {
+    const ids = prompts.flatMap((prompt) => [prompt.id, ...prompt.replaces]);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('should open each category with its most used prompt', () => {
+  it("mantém todos os links publicados até a versão de 49 prompts", () => {
+    const ids = new Set(prompts.flatMap((prompt) => [prompt.id, ...prompt.replaces]));
+    const published = Array.from({ length: 50 }, (_, index) => `p${index}`).filter((id) => id !== "p12");
+    expect(published.filter((id) => !ids.has(id))).toEqual([]);
+  });
+
+  it("segue a ordem dos temas e abre pela petição inicial", () => {
     expect(prompts[0].title).toBe("Petição inicial");
     const categoryOrder = categories.map((category) => category.id).filter((id) => id !== "all");
-    const seen = [...new Set(prompts.map((p) => p.category))];
-    expect(seen).toEqual(categoryOrder);
+    expect([...new Set(prompts.map((prompt) => prompt.category))]).toEqual(categoryOrder);
+  });
+
+  it("funciona em qualquer IA: sem nome de modelo ou de produto no texto", () => {
+    for (const prompt of prompts) {
+      expect(prompt.prompt, prompt.title).not.toMatch(/claude|gemini|chatgpt|cowork|codex|anthropic|openai/i);
+    }
   });
 });
