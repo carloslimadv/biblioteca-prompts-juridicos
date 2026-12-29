@@ -23,7 +23,8 @@ Sóbrio, técnico, direto e responsável. A página deve parecer feita por quem 
 - As instruções falam com a IA, em tom normal, e dizem o que fazer. Proibição só quando evita um erro concreto da tarefa.
 - A revisão do método é datada (`promptMethod`) e segue a documentação oficial de Anthropic, Google e OpenAI.
 - A biblioteca deve reforçar revisão humana, checagem de fontes e limites éticos.
-- A interface deve ser simples para quem não entende de IA: nome da tarefa, o que ter em mãos e botão de copiar. Nada de rótulos técnicos.
+- A interface deve ser simples para quem não entende de IA: nome da tarefa, uma frase e botão de copiar à vista; o que ter em mãos e o texto completo ao abrir. Nada de rótulos técnicos.
+- A busca aceita as palavras em qualquer ordem, vale para todos os temas e reconhece outros nomes da tarefa ("execução" acha "Cumprimento de sentença").
 - Link publicado não quebra: prompt fundido em outro entra no campo `replaces`.
 - Os prompts aparecem por tema, na ordem de uso no dia a dia, com o mais usado primeiro.
 - A publicação deve ser simples: HTML estático e GitHub Pages.

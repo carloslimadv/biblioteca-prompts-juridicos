@@ -5,19 +5,37 @@ const groups = [...document.querySelectorAll('.prompt-group')];
 let activeCategory = 'all';
 
 const plural = (count, word) => `${word}${count === 1 ? '' : 's'}`;
-const normalize = (value) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const normalize = (value) =>
+  value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-const searchTexts = new Map(cards.map((card) => [card, normalize(card.dataset.search)]));
+// O espaço antes de cada palavra faz a busca casar só com o começo dela.
+const searchTexts = new Map(cards.map((card) => [card, ` ${normalize(card.dataset.search)}`]));
+
+const ignoredWords = new Set(
+  'a o as os e de da do das dos em no na nos nas para por com um uma como fazer quero preciso modelo prompt prompts'.split(' '),
+);
+
+// Tira o fim que muda no plural e no verbo: "petições" e "petição", "revisar" e "revisão".
+const stem = (word) => {
+  const short = word.replace(/(oes|ao|r|s)$/, '');
+  return short.length >= 4 ? short : word;
+};
+
+function searchTerms() {
+  const words = normalize(searchInput.value).split(' ').filter(Boolean);
+  const useful = words.filter((word) => !ignoredWords.has(word));
+  return (useful.length ? useful : words).map((word) => ` ${stem(word)}`);
+}
 
 function applyFilters() {
-  const query = normalize(searchInput.value).trim();
+  const terms = searchTerms();
   let visible = 0;
 
   for (const group of groups) {
     const inCategory = activeCategory === 'all' || group.dataset.group === activeCategory;
     let shown = 0;
     for (const card of group.querySelectorAll('.prompt-card')) {
-      card.hidden = !inCategory || !searchTexts.get(card).includes(query);
+      card.hidden = !inCategory || !terms.every((term) => searchTexts.get(card).includes(term));
       if (!card.hidden) shown += 1;
     }
     group.hidden = shown === 0;
@@ -30,35 +48,58 @@ function applyFilters() {
   document.querySelector('#empty-state').hidden = visible !== 0;
 }
 
-searchInput.addEventListener('input', applyFilters);
+function selectCategory(category) {
+  activeCategory = category;
+  for (const button of categoryButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.categoryFilter === category));
+  }
+}
+
+searchInput.addEventListener('input', () => {
+  // A busca vale para todos os temas.
+  if (activeCategory !== 'all') {
+    selectCategory('all');
+    document.querySelector('.chips').scrollLeft = 0;
+  }
+  applyFilters();
+});
 
 for (const button of categoryButtons) {
   button.addEventListener('click', () => {
-    activeCategory = button.dataset.categoryFilter;
-    categoryButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    selectCategory(button.dataset.categoryFilter);
     applyFilters();
   });
 }
 
+let lastStatus;
+
 for (const button of document.querySelectorAll('[data-copy-prompt]')) {
-  const label = button.textContent;
+  const card = button.closest('.prompt-card');
+  const label = button.querySelector('[data-copy-label]');
+  const status = card.querySelector('.copy-status');
   let timer;
 
   button.addEventListener('click', async () => {
-    const text = button.closest('.prompt-body').querySelector('.prompt-text');
+    const text = card.querySelector('.prompt-text');
+    const pre = text.querySelector('pre');
+    if (lastStatus && lastStatus !== status) lastStatus.textContent = '';
+    lastStatus = status;
     try {
-      await navigator.clipboard.writeText(text.querySelector('pre').textContent);
-      button.textContent = 'Copiado';
+      await navigator.clipboard.writeText(pre.textContent);
+      status.textContent = 'Copiado. Agora cole na sua IA e troque cada [preencher].';
+      label.textContent = 'Copiado';
+      button.classList.add('copied');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        label.textContent = 'Copiar';
+        button.classList.remove('copied');
+      }, 4000);
     } catch {
+      card.querySelector('details').open = true;
       text.open = true;
-      button.textContent = 'Copie o texto abaixo';
+      getSelection().selectAllChildren(pre);
+      status.textContent = 'O navegador não deixou copiar. O texto acima já está selecionado: copie por ele.';
     }
-    button.classList.add('copied');
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      button.textContent = label;
-      button.classList.remove('copied');
-    }, 1600);
   });
 }
 
@@ -86,4 +127,5 @@ const observer = new IntersectionObserver(
   // Faixa estreita no terço superior: só uma seção a ocupa por vez.
   { rootMargin: '-30% 0px -69% 0px' },
 );
-navLinks.forEach((link) => observer.observe(document.querySelector(link.hash)));
+// A abertura também é observada: nela, nenhum item fica sublinhado.
+document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
