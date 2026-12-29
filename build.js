@@ -76,9 +76,9 @@ const html = `<!doctype html>
     <meta property="og:description" content="${totalPrompts} prompts prontos para o dia a dia do escritório: petições, prazos, clientes e gestão." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${canonicalUrl}" />
-    <meta property="og:image" content="${canonicalUrl}hero.jpg" />
-    <meta property="og:image:width" content="1600" />
-    <meta property="og:image:height" content="1000" />
+    <meta property="og:image" content="${canonicalUrl}previa.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fafaf7" />
     <meta name="color-scheme" content="light" />
@@ -200,6 +200,5 @@ const html = `<!doctype html>
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.cpSync('public', 'dist', { recursive: true });
-fs.copyFileSync('docs/hero.jpg', 'dist/hero.jpg'); // imagem da prévia do link em redes e no WhatsApp
 fs.writeFileSync('dist/index.html', html);
 console.log(`dist/index.html gerado com ${totalPrompts} prompts`);
