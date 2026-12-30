@@ -103,7 +103,7 @@ li {
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -249,8 +249,13 @@ li {
   cursor: pointer;
 }
 
-.theme:hover {
+.theme:hover:not(:disabled) {
   background: var(--fundo);
+}
+
+.theme:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .theme[aria-pressed="true"] {
@@ -278,6 +283,8 @@ li {
 
 .prompt-group {
   margin-bottom: 48px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 .prompt-group h3 {
@@ -580,6 +587,10 @@ li {
 /* Telas pequenas */
 
 @media (max-width: 860px) {
+  html {
+    scroll-padding-top: 108px;
+  }
+
   .wrap {
     padding: 0 16px;
   }
@@ -690,6 +701,7 @@ li {
   }
 
   .copy-button {
+    top: 12px;
     width: 88px;
   }
 
@@ -706,10 +718,6 @@ li {
     display: flex;
     align-items: center;
     min-height: 44px;
-  }
-
-  .copy-button {
-    top: 12px;
   }
 }
 

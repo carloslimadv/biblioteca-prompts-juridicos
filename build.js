@@ -1,39 +1,62 @@
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { normalize } from './js/app.js';
 import { categories, promptMethod, prompts } from './src/data/prompts.ts';
 
-process.chdir(import.meta.dirname);
+export const canonicalUrl = 'https://carloslimadv.github.io/biblioteca-prompts-juridicos/';
 
-const escapeHtml = (text) =>
-  text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = (text) => text.replace(/[&<>"']/g, (char) => htmlEntities[char]);
 
-const totalPrompts = prompts.length;
-const canonicalUrl = 'https://carloslimadv.github.io/biblioteca-prompts-juridicos/';
-const fontStylesheet =
-  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Hanken+Grotesk:wght@400..700&display=swap';
+const minifyCss = (css) =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{};,>+~])\s*/g, '$1')
+    .replace(/:\s+/g, ':')
+    .replace(/;}/g, '}')
+    .trim();
 
-const guideLinks = new Intl.ListFormat('pt-BR').format(
-  promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${guide.name}</a>`)
-);
+const minifyHtml = (html) => {
+  const preserved = [];
+  const tokenized = html.replace(/<(pre|script|style)\b[^>]*>[\s\S]*?<\/\1>/g, (match) => {
+    preserved.push(match);
+    return `\u0000${preserved.length - 1}\u0000`;
+  });
+  const compact = tokenized.replace(/>\s+</g, '><').replace(/\n\s+/g, '\n').trim();
+  return compact.replace(/\u0000(\d+)\u0000/g, (_, index) => preserved[Number(index)]);
+};
 
-const themesHtml = [{ id: 'all', label: 'Todos os temas' }, ...categories]
-  .map(({ id, label }) => {
-    const count = id === 'all' ? totalPrompts : prompts.filter((prompt) => prompt.category === id).length;
-    return `
-              <button class="theme" type="button" data-category-filter="${id}" aria-pressed="${id === 'all'}"><span>${label}</span> <span class="theme-count" data-theme-count>${count}</span></button>`;
-  })
-  .join('');
+export function renderHtml() {
+  const totalPrompts = prompts.length;
+  const fontStylesheet =
+    'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Hanken+Grotesk:wght@400..700&display=swap';
 
-const promptCardHtml = (prompt) => {
-  const searchAttr = `${prompt.title} ${prompt.purpose} ${prompt.needs.join(' ')} ${prompt.keywords}`;
-  const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
-  const folderNote = prompt.folder
-    ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
-    : '';
-  // Links antigos (#p13, por exemplo) continuam abrindo o prompt que absorveu aquele.
-  const oldAnchors = prompt.replaces.map((id) => `<span id="${id}"></span>`).join('');
+  const byCategory = new Map(categories.map(({ id }) => [id, []]));
+  for (const prompt of prompts) byCategory.get(prompt.category).push(prompt);
 
-  return `
-            <article id="${prompt.id}" class="prompt-card" data-search="${escapeHtml(searchAttr)}">${oldAnchors}
+  const guideLinks = new Intl.ListFormat('pt-BR').format(
+    promptMethod.guides.map((guide) => `<a href="${guide.url}" target="_blank" rel="noopener noreferrer">${guide.name}</a>`),
+  );
+
+  const themesHtml = [{ id: 'all', label: 'Todos os temas' }, ...categories]
+    .map(({ id, label }) => {
+      const count = id === 'all' ? totalPrompts : byCategory.get(id).length;
+      return `<button class="theme" type="button" data-category-filter="${id}" aria-pressed="${id === 'all'}"><span>${label}</span> <span class="theme-count" data-theme-count>${count}</span></button>`;
+    })
+    .join('');
+
+  const promptCardHtml = (prompt) => {
+    // O espaço antes de cada palavra faz a busca casar só com o começo dela.
+    const searchAttr = ` ${normalize(`${prompt.title} ${prompt.purpose} ${prompt.needs.join(' ')} ${prompt.keywords}`)}`;
+    const needsList = prompt.needs.map((need) => `<li>${escapeHtml(need)}</li>`).join('');
+    const folderNote = prompt.folder
+      ? '<p class="folder-note">Funciona melhor no aplicativo de computador, com a pasta do caso aberta.</p>'
+      : '';
+    // Links antigos (#p13, por exemplo) continuam abrindo o prompt que absorveu aquele.
+    const oldAnchors = prompt.replaces.map((id) => `<span id="${id}"></span>`).join('');
+
+    return `<article id="${prompt.id}" class="prompt-card" data-search="${escapeHtml(searchAttr)}">${oldAnchors}
               <details>
                 <summary>
                   <span class="prompt-title">${escapeHtml(prompt.title)}</span>
@@ -55,33 +78,40 @@ const promptCardHtml = (prompt) => {
               <button class="copy-button" type="button" data-copy-prompt><span data-copy-label>Copiar</span><span class="visually-hidden"> o prompt ${escapeHtml(prompt.title)}</span></button>
               <p class="copy-status" role="status"></p>
             </article>`;
-};
+  };
 
-const groupsHtml = categories
-  .map(({ id, label }) => {
-    const items = prompts.filter((prompt) => prompt.category === id);
-    return `
-          <section class="prompt-group" data-group="${id}" aria-labelledby="grupo-${id}">
+  const groupsHtml = categories
+    .map(
+      ({ id, label }) => `<section class="prompt-group" data-group="${id}" aria-labelledby="grupo-${id}">
             <h3 id="grupo-${id}">${label}</h3>
-            ${items.map((prompt) => promptCardHtml(prompt)).join('')}
-          </section>`;
-  })
-  .join('');
+            ${byCategory.get(id).map(promptCardHtml).join('')}
+          </section>`,
+    )
+    .join('');
 
-const html = `<!doctype html>
+  const css = minifyCss(fs.readFileSync(new URL('styles/global.css', import.meta.url), 'utf8'));
+  const js = fs.readFileSync(new URL('js/app.js', import.meta.url), 'utf8');
+  const ogTitle = 'Prompts jurídicos para Claude, Gemini e ChatGPT';
+  const ogDescription = `${totalPrompts} prompts prontos para o dia a dia do escritório: petições, prazos, clientes e gestão.`;
+
+  const html = `<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="${totalPrompts} prompts jurídicos gratuitos em português, prontos para copiar e colar no Claude, no Gemini ou no ChatGPT. Para advogados que não entendem de IA." />
-    <meta property="og:title" content="Prompts jurídicos para Claude, Gemini e ChatGPT" />
-    <meta property="og:description" content="${totalPrompts} prompts prontos para o dia a dia do escritório: petições, prazos, clientes e gestão." />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="${ogTitle}" />
+    <meta property="og:description" content="${ogDescription}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${canonicalUrl}" />
     <meta property="og:image" content="${canonicalUrl}previa.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${ogTitle}" />
+    <meta name="twitter:description" content="${ogDescription}" />
+    <meta name="twitter:image" content="${canonicalUrl}previa.png" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href="${canonicalUrl}" />
@@ -91,8 +121,8 @@ const html = `<!doctype html>
     <noscript><link rel="stylesheet" href="${fontStylesheet}" /></noscript>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" href="favicon.ico" />
-    <title>Prompts jurídicos para Claude, Gemini e ChatGPT</title>
-    <style>${fs.readFileSync('styles/global.css', 'utf8')}</style>
+    <title>${ogTitle}</title>
+    <style>${css}</style>
   </head>
   <body>
     <a class="skip-link" href="#biblioteca">Ir para os prompts</a>
@@ -123,8 +153,7 @@ const html = `<!doctype html>
           </label>
           <p class="visually-hidden" id="results-count" aria-live="polite">${totalPrompts} prompts encontrados</p>
           <div class="library-grid">
-            <div class="themes" role="group" aria-label="Filtrar por tema">${themesHtml}
-            </div>
+            <div class="themes" role="group" aria-label="Filtrar por tema">${themesHtml}</div>
             <div class="list" id="lista">
               <p class="empty-state" id="empty-state" hidden>Nenhum prompt encontrado. Tente outra palavra ou escolha um tema.</p>
               ${groupsHtml}
@@ -218,12 +247,22 @@ const html = `<!doctype html>
         <p class="footer-note">Por Carlos Henrique Santana Lima. Prompts sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Material de apoio gratuito. Revisão humana obrigatória antes de qualquer uso profissional. Prompts revistos em ${promptMethod.reviewedOn} segundo as orientações oficiais de ${guideLinks}.</p>
       </div>
     </footer>
-    <script type="module">${fs.readFileSync('js/app.js', 'utf8')}</script>
+    <script type="module">${js}</script>
   </body>
-</html>
-`;
+</html>`;
 
-fs.rmSync('dist', { recursive: true, force: true });
-fs.cpSync('public', 'dist', { recursive: true });
-fs.writeFileSync('dist/index.html', html);
-console.log(`dist/index.html gerado com ${totalPrompts} prompts`);
+  return minifyHtml(html);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.chdir(import.meta.dirname);
+  fs.rmSync('dist', { recursive: true, force: true });
+  fs.cpSync('public', 'dist', { recursive: true });
+  fs.writeFileSync('dist/index.html', renderHtml());
+  fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${canonicalUrl}sitemap.xml\n`);
+  fs.writeFileSync(
+    'dist/sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${canonicalUrl}</loc></url>\n</urlset>\n`,
+  );
+  console.log(`dist/index.html gerado com ${prompts.length} prompts`);
+}
